@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>Mini Flight Game</title>
+<style>
+    body {
+        margin: 0;
+        overflow: hidden;
+        background: skyblue;
+    }
+    canvas {
+        display: block;
+    }
+</style>
+</head>
+<body>
+
+<canvas id="gameCanvas"></canvas>
+
+<script>
+const canvas = document.getElementById("gameCanvas");
+const ctx = canvas.getContext("2d");
+
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+
+let plane = {
+    x: canvas.width / 2,
+    y: canvas.height / 2,
+    speed: 0,
+    angle: 0,
+    maxSpeed: 8
+};
+
+let keys = {};
+
+document.addEventListener("keydown", e => keys[e.key] = true);
+document.addEventListener("keyup", e => keys[e.key] = false);
+
+function update() {
+    if (keys["ArrowUp"]) {
+        plane.speed += 0.2;
+        if (plane.speed > plane.maxSpeed) plane.speed = plane.maxSpeed;
+    }
+
+    if (keys["ArrowDown"]) {
+        plane.speed -= 0.2;
+        if (plane.speed < 0) plane.speed = 0;
+    }
+
+    if (keys["ArrowLeft"]) {
+        plane.angle -= 0.05;
+    }
+
+    if (keys["ArrowRight"]) {
+        plane.angle += 0.05;
+    }
+
+    plane.x += Math.cos(plane.angle) * plane.speed;
+    plane.y += Math.sin(plane.angle) * plane.speed;
+
+    // Wrap autour de l'écran
+    if (plane.x > canvas.width) plane.x = 0;
+    if (plane.x < 0) plane.x = canvas.width;
+    if (plane.y > canvas.height) plane.y = 0;
+    if (plane.y < 0) plane.y = canvas.height;
+}
+
+function drawPlane() {
+    ctx.save();
+    ctx.translate(plane.x, plane.y);
+    ctx.rotate(plane.angle);
+
+    ctx.fillStyle = "red";
+    ctx.beginPath();
+    ctx.moveTo(20, 0);
+    ctx.lineTo(-15, -10);
+    ctx.lineTo(-10, 0);
+    ctx.lineTo(-15, 10);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.restore();
+}
+
+function drawBackground() {
+    ctx.fillStyle = "skyblue";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+}
+
+function gameLoop() {
+    update();
+    drawBackground();
+    drawPlane();
+    requestAnimationFrame(gameLoop);
+}
+
+gameLoop();
+</script>
+
+</body>
+</html>
